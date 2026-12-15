@@ -1,6 +1,7 @@
 package com.example
 
 import com.example.audio.VoiceAudioController
+import com.example.audio.WavDecoder
 import com.example.data.CastCatalog
 import com.example.data.CastCharacter
 import com.example.data.ConnectionState
@@ -16,6 +17,7 @@ import com.example.data.LiveSessionInfo
 import com.example.data.ModelCatalog
 import com.example.data.ModelPreloadState
 import com.example.data.PrepareModelResult
+import com.example.data.ReadableLabelFormatter
 import com.example.data.ServiceReadiness
 import com.example.data.VoiceBinding
 import com.example.data.VoiceLibraryResult
@@ -31,13 +33,16 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -68,7 +73,7 @@ class DexVoxCompanionTest {
     )
 
     @Test
-    fun `pairing bundle parser extracts host, pin, and token cleanly`() {
+    fun `pairing bundle parser extracts host, pin, and token cleanly and recognizes private routes`() {
         val json = """
             {"host":"100.64.10.2","port":4299,"fingerprint":"$samplePin","device_id":"dev-1","device_name":"Tab S9 Ultra","token":"tok_1234567890abcdef"}
         """.trimIndent()
@@ -78,6 +83,21 @@ class DexVoxCompanionTest {
         assertEquals(samplePin, parsed.hostFingerprint)
         assertEquals("Tab S9 Ultra", parsed.deviceName)
         assertEquals("https://100.64.10.2:4299", parsed.baseUrl())
+        assertTrue(HostPairingConfig.isTailscaleOrPrivateHost("100.64.10.2"))
+        assertTrue(HostPairingConfig.isTailscaleOrPrivateHost("big-mac.tailnet-abc.ts.net"))
+        assertFalse(HostPairingConfig.isTailscaleOrPrivateHost("8.8.8.8"))
+    }
+
+    @Test
+    fun `wav decoder parses 24kHz mono WAV and readable model formatter cleans tags`() {
+        val wav = DemoDexVoxTransport.generateDemoToneWav24k(durationSeconds = 0.5)
+        val decoded = WavDecoder.decode(wav)
+        assertNotNull(decoded)
+        assertEquals(24000, decoded!!.sampleRate)
+        assertEquals(1, decoded.channels)
+        assertEquals(12000, decoded.sampleCount)
+        assertEquals("Qwen2.5 (3b)", ReadableLabelFormatter.formatModelName("qwen2.5:3b"))
+        assertEquals("Llama3.2", ReadableLabelFormatter.formatModelName("llama3.2:latest"))
     }
 
     @Test
@@ -188,11 +208,14 @@ class DexVoxCompanionTest {
             // Text chat works cleanly with mic off
             vm.updateDraftText("Hello Tiger")
             vm.sendTextMessage()
-            advanceUntilIdle()
+            advanceTimeBy(300)
+            runCurrent()
             assertEquals("", vm.uiState.value.draftText)
             assertEquals(2, vm.uiState.value.transcript.size)
             assertEquals("Shard-God Tiger", vm.uiState.value.transcript[1].speakerLabel)
             assertFalse(fakeAudio.isMicrophoneActive)
+            vm.forgetSavedCredentials()
+            advanceUntilIdle()
         }
 
     @Test
@@ -211,10 +234,12 @@ class DexVoxCompanionTest {
             // Two text turns without touching mic
             vm.updateDraftText("First check")
             vm.sendTextMessage()
-            advanceUntilIdle()
+            advanceTimeBy(300)
+            runCurrent()
             vm.updateDraftText("Second check")
             vm.sendTextMessage()
-            advanceUntilIdle()
+            advanceTimeBy(300)
+            runCurrent()
 
             assertEquals(4, vm.uiState.value.transcript.size)
             assertEquals(2, fakeTransport.textSendCount)
@@ -224,7 +249,8 @@ class DexVoxCompanionTest {
             fakeTransport.failNextSend = true
             vm.updateDraftText("Unsent draft during outage")
             vm.sendTextMessage()
-            advanceUntilIdle()
+            advanceTimeBy(300)
+            runCurrent()
 
             assertEquals("Unsent draft during outage", vm.uiState.value.draftText)
             assertTrue(vm.uiState.value.failedDraftNotice != null)
@@ -257,14 +283,16 @@ class DexVoxCompanionTest {
             assertTrue(vm.uiState.value.canStartLiveTalk)
 
             vm.startLiveTalk()
-            advanceUntilIdle()
+            advanceTimeBy(200)
+            runCurrent()
             assertTrue(vm.uiState.value.isLiveVoiceSession)
             assertTrue(fakeAudio.isMicrophoneActive)
             assertEquals(LivePhase.LISTENING, vm.uiState.value.livePhase)
 
             // Simulate captured 16 kHz utterance
             fakeAudio.emitFakeUtterance(ByteArray(16000))
-            advanceUntilIdle()
+            advanceTimeBy(400)
+            runCurrent()
 
             assertEquals(1, fakeAudio.playedChunkCount)
             assertEquals(1, fakeTransport.heardAckCount)
@@ -274,14 +302,16 @@ class DexVoxCompanionTest {
 
             // Mute releases mic immediately
             vm.toggleMute()
-            advanceUntilIdle()
+            advanceTimeBy(200)
+            runCurrent()
             assertTrue(vm.uiState.value.isMuted)
             assertFalse(fakeAudio.isMicrophoneActive)
             assertEquals(LivePhase.MUTED, vm.uiState.value.livePhase)
 
             // Unmute then Stop releases mic and ends session
             vm.toggleMute()
-            advanceUntilIdle()
+            advanceTimeBy(200)
+            runCurrent()
             assertTrue(fakeAudio.isMicrophoneActive)
 
             vm.stopLiveTalk()
@@ -292,7 +322,8 @@ class DexVoxCompanionTest {
 
             // Start again and verify ON_STOP backgrounding also releases mic
             vm.startLiveTalk()
-            advanceUntilIdle()
+            advanceTimeBy(200)
+            runCurrent()
             assertTrue(fakeAudio.isMicrophoneActive)
             vm.onAppBackgrounded()
             advanceUntilIdle()
@@ -315,10 +346,13 @@ class DexVoxCompanionTest {
             fakeTransport.customSendError = WrongHostIdentityException(samplePin, "sha256/WRONGPIN")
             vm.updateDraftText("Check identity")
             vm.sendTextMessage()
-            advanceUntilIdle()
+            advanceTimeBy(300)
+            runCurrent()
 
             assertTrue(vm.uiState.value.connectionState is ConnectionState.WrongHostIdentity)
             assertEquals("Check identity", vm.uiState.value.draftText)
+            vm.forgetSavedCredentials()
+            advanceUntilIdle()
         }
 
     private class FakeVoiceAudioController : VoiceAudioController {

@@ -221,6 +221,19 @@ fun ConnectionSetupSheet(
                 label = { Text(stringResource(R.string.pairing_host_label)) },
                 placeholder = { Text("100.x.y.z") },
                 singleLine = true,
+                supportingText = if (host.isNotBlank()) {
+                    {
+                        val isPrivate = HostPairingConfig.isTailscaleOrPrivateHost(host)
+                        Text(
+                            text = if (isPrivate) {
+                                "Private Tailscale / WireGuard / LAN route"
+                            } else {
+                                "Warning: non-private address. Prefer Big Mac's Tailscale or WireGuard IP."
+                            },
+                            color = if (isPrivate) ChamberReadyJade else ChamberAmber
+                        )
+                    }
+                } else null,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("pairing_host_input")

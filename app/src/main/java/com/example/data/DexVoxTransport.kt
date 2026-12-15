@@ -85,8 +85,13 @@ class OkHttpDexVoxTransport(
                 diagnosticsSchema = healthObj.optInt("diagnostics_schema", 0),
                 synthetic = healthObj.optBoolean("synthetic", false)
             )
-            val readinessObj = executeJson("GET", "/api/readiness", body = null, timeoutSeconds = 10)
-            val readiness = parseReadiness(readinessObj)
+            var readiness = parseReadiness(executeJson("GET", "/api/readiness", body = null, timeoutSeconds = 10))
+            var attempts = 0
+            while (attempts < 4 && (readiness.ollamaState == "checking" || readiness.asrState == "checking" || readiness.voiceShelfState == "checking")) {
+                kotlinx.coroutines.delay(450)
+                readiness = parseReadiness(executeJson("GET", "/api/readiness", body = null, timeoutSeconds = 10))
+                attempts += 1
+            }
             if (readiness.ollamaState != "available") {
                 return@withContext ConnectionState.BackendNotReady(
                     hostLabel = hostLabel,

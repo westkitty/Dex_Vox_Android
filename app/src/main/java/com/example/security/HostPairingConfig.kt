@@ -57,6 +57,28 @@ data class HostPairingConfig(
             return trimmed != "0.0.0.0" && trimmed != "::"
         }
 
+        fun isTailscaleOrPrivateHost(host: String): Boolean {
+            val clean = host.trim().trim('[', ']').lowercase()
+            if (clean.endsWith(".ts.net") || clean.endsWith(".local") || clean == "localhost" || clean == "127.0.0.1") {
+                return true
+            }
+            if (clean.startsWith("fd") || clean.startsWith("fc")) return true // IPv6 ULA (Tailscale/WireGuard)
+            val octets = clean.split(".")
+            if (octets.size == 4) {
+                val a = octets[0].toIntOrNull() ?: return false
+                val b = octets[1].toIntOrNull() ?: return false
+                val c = octets[2].toIntOrNull() ?: return false
+                val d = octets[3].toIntOrNull() ?: return false
+                if (a !in 0..255 || b !in 0..255 || c !in 0..255 || d !in 0..255) return false
+                if (a == 100 && b in 64..127) return true // Tailscale CGNAT 100.64.0.0/10
+                if (a == 10) return true
+                if (a == 172 && b in 16..31) return true
+                if (a == 192 && b == 168) return true
+                if (a == 127) return true
+            }
+            return false
+        }
+
         /**
          * Parses a pairing bundle pasted from Big Mac's `dex_vox_bridge.py pair` output
          * (either JSON or a `dexvox://pair?...` URI).

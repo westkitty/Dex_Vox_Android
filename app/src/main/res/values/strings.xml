@@ -1,0 +1,87 @@
+<resources>
+    <string name="app_name">Dex Vox</string>
+    <string name="voice_chamber_title">Voice Chamber</string>
+    <string name="voice_chamber_subtitle">Direct Big Mac companion</string>
+
+    <!-- Connection states -->
+    <string name="conn_disconnected">Not paired</string>
+    <string name="conn_connecting">Verifying Big Mac…</string>
+    <string name="conn_connected">Connected to Big Mac</string>
+    <string name="conn_unreachable">Big Mac unreachable</string>
+    <string name="conn_wrong_identity">Wrong host identity</string>
+    <string name="conn_unpaired">Device unpaired or revoked</string>
+    <string name="conn_backend_not_ready">Big Mac backend not ready</string>
+
+    <!-- Demo mode -->
+    <string name="demo_banner_label">OFFLINE DEMO — NOT CONNECTED TO BIG MAC</string>
+    <string name="demo_mode_enter">Try Offline Demo (Simulated)</string>
+    <string name="demo_mode_exit">Exit Demo</string>
+
+    <!-- Pairing -->
+    <string name="pairing_title">Connect to Big Mac</string>
+    <string name="pairing_subtitle">Direct encrypted link over Tailscale or WireGuard. MacBook not required.</string>
+    <string name="pairing_paste_bundle_label">Pairing bundle (paste from Big Mac)</string>
+    <string name="pairing_paste_bundle_hint">Paste JSON or dexvox:// bundle from Big Mac</string>
+    <string name="pairing_parse_bundle">Fill from bundle</string>
+    <string name="pairing_host_label">Big Mac private IP or hostname</string>
+    <string name="pairing_port_label">Bridge port</string>
+    <string name="pairing_pin_label">Host identity (SHA-256 SPKI pin)</string>
+    <string name="pairing_device_label">Device name</string>
+    <string name="pairing_token_label">Revocable device token</string>
+    <string name="pairing_save_connect">Verify &amp; Connect</string>
+    <string name="pairing_forget_device">Forget saved credentials</string>
+    <string name="pairing_reconnect">Reconnect</string>
+
+    <!-- Quick Settings -->
+    <string name="quick_settings_title">Quick Settings</string>
+    <string name="qs_character_label">Character</string>
+    <string name="qs_voice_label">Approved saved voice</string>
+    <string name="qs_model_label">Installed local model</string>
+    <string name="qs_preload_loading">Loading</string>
+    <string name="qs_preload_ready">Ready</string>
+    <string name="qs_preload_failed">Failed</string>
+    <string name="qs_preload_idle">Not loaded</string>
+    <string name="qs_voice_ready">Approved voice ready</string>
+    <string name="qs_voice_unassigned">No approved voice assigned</string>
+    <string name="qs_voice_unavailable">Voice unavailable</string>
+    <string name="qs_tiger_voice_warning">Shard-God Tiger speaks only with the exact saved Tiger voice. Text chat remains usable.</string>
+
+    <!-- Live Talk & Text -->
+    <string name="mode_text_chat">Text Chat</string>
+    <string name="mode_live_talk">Live Talk</string>
+    <string name="live_start">Start Live Talk</string>
+    <string name="live_stop">Stop</string>
+    <string name="live_mute">Mute</string>
+    <string name="live_unmute">Unmute</string>
+    <string name="live_finish_turn">Finish Turn</string>
+    <string name="live_interrupt">Interrupt</string>
+    <string name="phase_idle">Standby</string>
+    <string name="phase_listening">Listening</string>
+    <string name="phase_muted">Muted</string>
+    <string name="phase_transcribing">Transcribing</string>
+    <string name="phase_thinking">Thinking</string>
+    <string name="phase_speaking">Speaking</string>
+
+    <!-- Composer & Draft Recovery -->
+    <string name="composer_placeholder">Message Big Mac (no mic needed)…</string>
+    <string name="composer_send">Send</string>
+    <string name="draft_recovery_title">Draft preserved — not resent automatically</string>
+    <string name="draft_retry">Retry send</string>
+
+    <!-- Permissions & Errors -->
+    <string name="mic_permission_rationale">Live Talk needs microphone access while active. Text chat works without microphone permission.</string>
+    <string name="mic_released_notice">Microphone released.</string>
+    <string name="transcript_empty_title">Voice Chamber Ready</string>
+    <string name="transcript_empty_body">Send a text turn without microphone access, or start Live Talk when your character’s approved voice is ready.</string>
+
+    <!-- Accessibility -->
+    <string name="cd_voice_chamber_crest">Dex Vox acoustic chamber emblem</string>
+    <string name="cd_connection_settings">Open Big Mac connection settings</string>
+    <string name="cd_quick_settings">Open Quick Settings</string>
+    <string name="cd_waveform">Live audio waveform visualizer</string>
+    <string name="cd_send_message">Send message</string>
+    <string name="cd_toggle_mute">Toggle microphone mute</string>
+    <string name="cd_stop_session">Stop live session and release microphone</string>
+    <string name="cd_finish_turn">Finish speaking turn and send audio to Big Mac</string>
+    <string name="cd_interrupt_reply">Interrupt current spoken reply</string>
+</resources>

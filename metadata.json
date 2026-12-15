@@ -1,0 +1,6 @@
+{
+  "name": "Dex Vox",
+  "description": "Native Android companion for Dex Vox connecting directly to Big Mac over a private encrypted network for local character text chat and live voice conversations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
